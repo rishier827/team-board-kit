@@ -53,3 +53,7 @@ test/                   node --test, no dependencies
 ```
 
 `npm test` runs the tests (Node 20+).
+
+## License
+
+[MIT](LICENSE)
