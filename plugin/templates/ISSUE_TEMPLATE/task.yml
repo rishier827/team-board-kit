@@ -1,0 +1,48 @@
+# team-board-kit {{KIT_VERSION}}: the same sections as .github/board-kit/task-guide.md.
+name: Task
+description: A piece of work for the team's board, with acceptance criteria
+projects: ["{{PROJECT_REF}}"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this is needed and what happens today.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each a checkbox someone can confirm, with how it is checked (a test, a command, a screen).
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: test-plan
+    attributes:
+      label: Test plan
+    validations:
+      required: true
+  - type: textarea
+    id: deploy
+    attributes:
+      label: Deploy impact
+      value: none
+    validations:
+      required: true
+  - type: checkboxes
+    id: pipeline
+    attributes:
+      label: Pipeline
+      description: The pull request closes this issue with `Closes #<number>`.
+      options:
+        - label: CI checks pass
+        - label: Code review
+        - label: Deployed after merge (see Deploy impact)

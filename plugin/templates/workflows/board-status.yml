@@ -1,0 +1,66 @@
+# team-board-kit {{KIT_VERSION}}: moves cards on the team's board as branches and pull requests move.
+# Settings: .github/board.json. Logic: .github/board-kit/board-status.mjs. Installed by /board-setup; do not edit by
+# hand (changes are overwritten on update): change board.json instead.
+# Secret BOARD_TOKEN: a token with read/write on the board (org or user Projects) and read on this repo's issues and
+# pull requests. Without it the job skips with a warning.
+name: Board status
+
+on:
+  create:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, review_requested]
+  pull_request_review:
+    types: [submitted]
+
+# GITHUB_TOKEN posts comments and removes labels; the board itself needs BOARD_TOKEN.
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: board-status-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  move:
+    # Fork PRs get no secrets.
+    if: github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check for the board token
+        id: token
+        env:
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: |
+          if [ -z "$BOARD_TOKEN" ]; then
+            echo "::warning::BOARD_TOKEN is not set; the board was not updated."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The default branch's copy, so a pull request cannot change how its own card is filed.
+      - if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - if: steps.token.outputs.ok == 'true'
+        uses: actions/github-script@v7
+        env:
+          REPO_TOKEN: ${{ github.token }}
+        with:
+          github-token: ${{ secrets.BOARD_TOKEN }}
+          script: |
+            const kit = `${process.env.GITHUB_WORKSPACE}/.github/board-kit`;
+            const { loadConfig } = await import(`${kit}/config.mjs`);
+            const { run } = await import(`${kit}/board-status.mjs`);
+            // github-script v7 has no getOctokit; the client's own class builds a second one with GITHUB_TOKEN.
+            const repoApi = new github.constructor({ auth: process.env.REPO_TOKEN });
+            await run({ github, repoApi, context, core, config: loadConfig() });

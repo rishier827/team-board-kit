@@ -1,0 +1,14 @@
+{
+  "name": "team-board-kit",
+  "owner": { "name": "team-board-kit maintainers" },
+  "metadata": {
+    "description": "GitHub board automation for any team: cards that move with branches and PRs, Claude-drafted acceptance criteria, tasks from Google Chat, and a daily board summary."
+  },
+  "plugins": [
+    {
+      "name": "team-board-kit",
+      "source": "./plugin",
+      "description": "/board-setup installs and updates the kit in a repo; /task creates a board task with acceptance criteria."
+    }
+  ]
+}

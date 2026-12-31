@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# team-board-kit {{KIT_VERSION}}: warns, never blocks, when a pushed branch names no issue, because the board moves a
+# card only for a branch named after its issue: <type>/<issue>-<slug>, <type>/<issue> or <issue>-<slug>.
+# Run it from your pre-push hook (`.githooks/board-branch-check < /dev/stdin`), or install it as the hook itself.
+while read -r local_ref local_sha _remote_ref _remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  branch="${local_ref#refs/heads/}"
+  case "$branch" in main | master | develop | "$local_ref") continue ;; esac
+  if ! [[ "$branch" =~ ^([A-Za-z0-9._-]+/)?[0-9]+(-|$) ]]; then
+    echo ""
+    echo "  ⚠ Branch '$branch' names no issue, so its card on the board won't move."
+    echo "    Name it <type>/<issue>-<slug> (git branch -m feat/1234-short-name), or put Closes #<issue> in the PR."
+  fi
+done
+exit 0

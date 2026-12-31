@@ -1,0 +1,11 @@
+{
+  "name": "team-board-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub board automation, task criteria and a daily Google Chat summary, installable into any repo",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "team-board-kit",
+  "version": "0.1.0",
+  "description": "/board-setup installs and updates the board kit in a repo; /task creates a board task with acceptance criteria.",
+  "keywords": [
+    "github",
+    "projects",
+    "board",
+    "google-chat",
+    "acceptance-criteria"
+  ],
+  "author": {
+    "name": "team-board-kit maintainers"
+  }
+}
